@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>طلب اعتماد صيدلية</h2>
+<form method="post" enctype="multipart/form-data" class="form">
+  <div>
+    <label>اسم الصيدلية</label>
+    <input type="text" name="name" required />
+  </div>
+  <div>
+    <label>العنوان</label>
+    <input type="text" name="address" required />
+  </div>
+  <div>
+    <label>الموقع (خط العرض)</label>
+    <input type="number" name="latitude" step="0.000001" required />
+  </div>
+  <div>
+    <label>الموقع (خط الطول)</label>
+    <input type="number" name="longitude" step="0.000001" required />
+  </div>
+  <div>
+    <label>البريد الإلكتروني لصاحب الصيدلية</label>
+    <input type="email" name="email" required />
+  </div>
+  <div>
+    <label>مستندات التحقق (PDF/صور)</label>
+    <input type="file" name="document" />
+  </div>
+  <button class="btn-primary" type="submit">إرسال</button>
+{% endblock %}

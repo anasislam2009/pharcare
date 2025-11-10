@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>طلبات الصيدلية</h2>
+<div class="card-list">
+  {% for o in orders %}
+  <div class="card">
+    <div>رقم الطلب: {{ o.id }}</div>
+    <div>العميل: {{ o.customer_name or o.user.name }}</div>
+    {% if o.customer_phone %}
+    <div>الهاتف: {{ o.customer_phone }}</div>
+    {% endif %}
+    <div>العنوان: {{ o.address }}</div>
+    <div>طريقة الدفع: {{ o.payment_method }}</div>
+    {% set current_status = (o.tracking and o.tracking[0] and o.tracking[0].status) or 'Pending' %}
+    <div>الحالة الحالية: <strong>{{ current_status }}</strong></div>
+    <form method="post" action="{{ url_for('main.update_order_status', order_id=o.id) }}">
+      <label>تحديث الحالة</label>
+      <select name="status">
+        <option value="Pending" {{ 'selected' if current_status == 'Pending' }}>قيد الانتظار</option>
+        <option value="Out for Delivery" {{ 'selected' if current_status == 'Out for Delivery' }}>خرج للتسليم</option>
+        <option value="Delivered" {{ 'selected' if current_status == 'Delivered' }}>تم التسليم</option>
+      </select>
+      <button class="btn-primary" type="submit">تحديث</button>
+    </form>
+  </div>
+  {% else %}
+  <p>لا توجد طلبات حالياً.</p>
+  {% endfor %}
+</div>
+{% endblock %}

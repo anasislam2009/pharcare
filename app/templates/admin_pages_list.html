@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>إدارة الصفحات</h2>
+<a class="btn-primary" href="{{ url_for('main.pages_new') }}">صفحة جديدة</a>
+<div class="card-list">
+  {% for p in pages %}
+  <div class="card">
+    <div>العنوان: {{ p.title }}</div>
+    <div>المعرف: {{ p.slug }}</div>
+    <div>منشورة: {{ 'نعم' if p.published else 'لا' }}</div>
+    <a class="btn-primary" href="{{ url_for('main.pages_edit', page_id=p.id) }}">تعديل</a>
+    <form method="post" action="{{ url_for('main.pages_delete', page_id=p.id) }}" style="display:inline">
+      <button class="btn-primary" type="submit">حذف</button>
+    </form>
+  </div>
+  {% else %}
+  <p>لا توجد صفحات.</p>
+  {% endfor %}
+</div>
+{% endblock %}

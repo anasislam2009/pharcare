@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>لوحة المستخدم</h2>
+<p>طلباتك الحالية:</p>
+<div class="card-list">
+  {% for o in orders %}
+  <div class="card">
+    <div>رقم الطلب: {{ o.id }}</div>
+    <div>الصيدلية: {{ o.pharmacy.name }}</div>
+    <div>العنوان: {{ o.address }}</div>
+    <div>
+      <a class="btn btn-secondary" href="{{ url_for('main.pharmacy_catalog', pharmacy_id=o.pharmacy_id) }}">عرض أدوية الصيدلية</a>
+    </div>
+    {% if o.tracking and o.tracking[0] %}
+      <div>الحالة: {{ o.tracking[0].status }}</div>
+    {% endif %}
+  </div>
+  {% else %}
+  <p>لا توجد طلبات بعد.</p>
+  {% endfor %}
+</div>
+{% endblock %}

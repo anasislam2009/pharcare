@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>سلة المشتريات</h2>
+
+{% if pharmacy %}
+<div class="card">الصيدلية: {{ pharmacy.name }} — {{ pharmacy.address }}</div>
+{% endif %}
+
+<div class="card-list">
+  {% for i in cart_items %}
+  <div class="card" style="display:flex; align-items:center; gap:12px;">
+    {% if i.image_url %}
+      <img src="{{ i.image_url }}" alt="{{ i.name }}" style="width:80px; height:80px; object-fit:cover; border-radius:6px;" />
+    {% endif %}
+    <div style="flex:1;">
+      <div>الاسم: {{ i.name }}</div>
+      <div>السعر: {{ '%.2f'|format(i.price or 0.0) }}</div>
+      <form method="post" action="{{ url_for('main.cart_update') }}" style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+        <input type="hidden" name="medicine_id" value="{{ i.medicine_id }}" />
+        <label>الكمية:</label>
+        <input type="number" name="quantity" min="0" value="{{ i.quantity }}" style="width:80px;" />
+        <button class="btn-primary" type="submit">تحديث</button>
+      </form>
+      <form method="post" action="{{ url_for('main.cart_update') }}" style="margin-top:6px;">
+        <input type="hidden" name="medicine_id" value="{{ i.medicine_id }}" />
+        <input type="hidden" name="quantity" value="0" />
+        <button class="btn btn-secondary" type="submit">إزالة</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p>سلتك فارغة.</p>
+  {% endfor %}
+</div>
+
+{% if cart_items and cart_items|length > 0 %}
+<div class="card" style="margin-top:12px;">
+  الإجمالي: {{ '%.2f'|format(total) }}
+</div>
+<div style="display:flex; gap:8px; margin-top:8px;">
+  <form method="post" action="{{ url_for('main.cart_clear') }}">
+    <button class="btn btn-secondary" type="submit">إفراغ السلة</button>
+  </form>
+  <a class="btn btn-primary" href="{{ url_for('main.checkout') }}">متابعة الدفع</a>
+  <a class="btn btn-secondary" href="{{ url_for('main.landing_page') }}">متابعة التسوق</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة الصيدليات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1 class="animate__animated animate__fadeInDown">منصة البحث عن الأدوية والصيدليات</h1>
+      <nav>
+        <a href="/">الرئيسية</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('main.user_dashboard') }}">لوحة المستخدم</a>
+          <a href="{{ url_for('main.view_cart') }}">سلة المشتريات{% if session.get('cart') and session['cart'].get('items') %} ({{ session['cart']['items']|length }}){% endif %}</a>
+          {% if current_user.role == 'pharmacy' %}
+            <a href="{{ url_for('main.pharmacy_dashboard') }}">لوحة الصيدلية</a>
+          {% endif %}
+          {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('main.admin_dashboard') }}">لوحة الإدارة</a>
+          {% endif %}
+          <a href="{{ url_for('main.logout') }}">تسجيل الخروج</a>
+        {% else %}
+          <a href="{{ url_for('main.login') }}">تسجيل الدخول</a>
+          <a href="{{ url_for('main.register') }}">إنشاء حساب</a>
+        {% endif %}
+        <button id="themeToggle" class="btn btn-secondary" style="margin-inline-start: 8px;">الوضع الفاتح</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, msg in messages %}
+            <div class="flash {{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="container">© 2025 المنصة</div>
+  </footer>
+  {% if current_user.is_authenticated and current_user.latitude is not none and current_user.longitude is not none %}
+  <script type="application/json" id="server-user-location">
+    {{ {"lat": current_user.latitude|round(6), "lon": current_user.longitude|round(6)} | tojson }}
+  </script>
+  <script>
+    (function(){
+      var node = document.getElementById('server-user-location');
+      if (node && node.textContent) {
+        try { window.SERVER_USER_LOCATION = JSON.parse(node.textContent); } catch (e) {}
+      }
+    })();
+  </script>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

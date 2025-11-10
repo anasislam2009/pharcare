@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ page and 'تعديل الصفحة' or 'صفحة جديدة' }}</h2>
+<form method="post" class="form">
+  <div>
+    <label>العنوان</label>
+    <input type="text" name="title" value="{{ page.title if page }}" required />
+  </div>
+  <div>
+    <label>المعرف (Slug)</label>
+    <input type="text" name="slug" value="{{ page.slug if page }}" required />
+  </div>
+  <div>
+    <label>المحتوى</label>
+    <textarea name="content" rows="6">{{ page.content if page }}</textarea>
+  </div>
+  <div>
+    <label>منشورة؟</label>
+    <input type="checkbox" name="published" {% if page and page.published %}checked{% endif %} />
+  </div>
+  <button class="btn-primary" type="submit">حفظ</button>
+</form>
+{% endblock %}

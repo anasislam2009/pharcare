@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>الإحصائيات</h2>
+<div class="card-list">
+  <div class="card">عدد المستخدمين: {{ total_users }}</div>
+  <div class="card">عدد الصيدليات: {{ total_pharmacies }} (معتمدة: {{ approved_pharmacies }})</div>
+  <div class="card">عدد الطلبات: {{ total_orders }}</div>
+</div>
+{% endblock %}

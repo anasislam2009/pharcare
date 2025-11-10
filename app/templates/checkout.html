@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>الدفع</h2>
+
+{% if pharmacy %}
+<div class="card">الصيدلية: {{ pharmacy.name }} — {{ pharmacy.address }}</div>
+{% endif %}
+
+<h3>ملخص السلة</h3>
+<div class="card-list">
+  {% for i in cart_items %}
+  <div class="card" style="display:flex; align-items:center; gap:12px;">
+    {% if i.image_url %}
+      <img src="{{ i.image_url }}" alt="{{ i.name }}" style="width:64px; height:64px; object-fit:cover; border-radius:6px;" />
+    {% endif %}
+    <div style="flex:1;">
+      <div>{{ i.name }}</div>
+      <div>الكمية: {{ i.quantity }}</div>
+      <div>السعر للوحدة: {{ '%.2f'|format(i.price or 0.0) }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="card" style="margin-top:8px;">الإجمالي: {{ '%.2f'|format(total) }}</div>
+
+<h3 style="margin-top:16px;">بيانات العميل والدفع</h3>
+<form method="post" action="{{ url_for('main.checkout') }}" class="card" style="display:flex; flex-direction:column; gap:8px;">
+  <label>الاسم</label>
+  <input type="text" name="name" placeholder="اسمك" value="{{ default_name }}" />
+  <label>رقم الجوال</label>
+  <input type="text" name="phone" placeholder="05xxxxxxxx" />
+  <label>العنوان</label>
+  <input type="text" name="address" placeholder="اكتب عنوانك بالتفصيل" />
+  <label>طريقة الدفع</label>
+  <div style="display:flex; gap:12px;">
+    <label><input type="radio" name="payment_method" value="CASH" checked /> نقدي</label>
+    <label><input type="radio" name="payment_method" value="VISA" /> فيزا</label>
+  </div>
+  <div style="display:flex; gap:8px; margin-top:8px;">
+    <button class="btn-primary" type="submit">تأكيد الدفع</button>
+    <a class="btn btn-secondary" href="{{ url_for('main.view_cart') }}">الرجوع إلى السلة</a>
+  </div>
+</form>
+{% endblock %}

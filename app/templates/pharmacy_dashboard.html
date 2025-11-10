@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>لوحة الصيدلية</h2>
+<p>اختر صيدلية لإدارة المخزون والطلبات:</p>
+<ul>
+  {% for p in pharmacies %}
+    <li>
+      {{ p.name }} - {{ 'معتمدة' if p.approved else 'بانتظار الموافقة' }}
+      <a class="btn-primary" href="{{ url_for('main.manage_inventory', pharmacy_id=p.id) }}">إضافة دواء</a>
+      <a class="btn-primary" href="{{ url_for('main.pharmacy_orders', pharmacy_id=p.id) }}">الطلبات</a>
+    </li>
+  {% else %}
+    <li>لا توجد صيدليات مسجلة لهذا الحساب.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

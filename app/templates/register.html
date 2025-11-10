@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>إنشاء حساب جديد</h2>
+
+<form method="post" action="{{ url_for('main.register') }}" class="card" style="max-width:480px;">
+  <div style="display:flex; flex-direction:column; gap:10px;">
+    <label>الاسم الكامل</label>
+    <input type="text" name="name" placeholder="أدخل اسمك" required />
+
+    <label>البريد الإلكتروني</label>
+    <input type="email" name="email" placeholder="example@email.com" required />
+
+    <label>كلمة المرور</label>
+    <input type="password" name="password" placeholder="********" required />
+
+    <button class="btn btn-primary" type="submit">إنشاء الحساب</button>
+  </div>
+</form>
+
+<p>لديك حساب؟ <a class="link-accent" href="{{ url_for('main.login') }}">سجّل الدخول</a></p>
+{% endblock %}

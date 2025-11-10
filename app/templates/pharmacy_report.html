@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>تقارير الصيدلية</h2>
+<div class="card">
+  <div>إجمالي المبيعات: {{ '%.2f'|format(total_sales) }} ريال</div>
+  <div>عدد الطلبات: {{ total_orders }}</div>
+</div>
+<h3>نواقص المخزون</h3>
+<div class="card-list">
+  {% for item in low_stock %}
+  <div class="card">{{ item.medicine.name }} — المتوفر: {{ item.stock }}</div>
+  {% else %}
+  <p>لا توجد نواقص حالياً.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>إضافة صيدلية جديدة</h2>
+<form method="post" class="form">
+  <label>اسم الصيدلية</label>
+  <input type="text" name="name" placeholder="اكتب اسم الصيدلية" required />
+
+  <label>العنوان</label>
+  <input type="text" name="address" placeholder="العنوان (اختياري)" />
+
+  <label>بريد صاحب الصيدلية</label>
+  <input type="email" name="owner_email" placeholder="example@domain.com" required />
+
+  <label>رابط الموقع (خرائط Google)</label>
+  <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+    <input type="url" name="location_url" id="locationUrl" placeholder="الصق رابط خرائط Google أو اختر من الخريطة" required style="flex:1;" />
+    <button type="button" id="useMyLocationBtn" class="btn btn-secondary">استخدم موقعي الحالي</button>
+  </div>
+
+  <div>
+    <div style="margin-bottom:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <span id="mapStatus" class="status"></span>
+    </div>
+    <div id="map" style="height:360px; border-radius:8px; overflow:hidden;"></div>
+  </div>
+
+  <label>
+    <input type="checkbox" name="approved" />
+    معتمدة؟
+  </label>
+
+  <div>
+    <button type="submit" class="btn btn-primary">حفظ</button>
+    <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-secondary">رجوع</a>
+  </div>
+</form>
+<!-- Leaflet CSS/JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD1VQ8E1hbQ+0QPeY3TA=" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9r3tneY7Mf6Z9YpbbV1M4EeKfWZf2z8Tjo0=" crossorigin=""></script>
+<script>
+  (function(){
+    const mapEl = document.getElementById('map');
+    const urlInput = document.getElementById('locationUrl');
+    const addressInput = document.querySelector('input[name="address"]');
+    const statusEl = document.getElementById('mapStatus');
+    const useMyLocationBtn = document.getElementById('useMyLocationBtn');
+    if (!mapEl) return;
+    const map = L.map('map').setView([24.7136, 46.6753], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    let marker = null;
+    function setMarker(lat, lon) {
+      if (marker) { map.removeLayer(marker); }
+      marker = L.marker([lat, lon]).addTo(map);
+      const link = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+      urlInput.value = link;
+    }
+    map.on('click', function(e){
+      const { lat, lng } = e.latlng;
+      setMarker(lat, lng);
+    });
+    function geolocate(){
+      if (!navigator.geolocation) {
+        statusEl.textContent = 'المتصفح لا يدعم تحديد الموقع';
+        return;
+      }
+      statusEl.textContent = 'جارٍ تحديد موقعك...';
+      navigator.geolocation.getCurrentPosition(function(pos){
+        const lat = pos.coords.latitude, lon = pos.coords.longitude;
+        statusEl.textContent = 'تم تحديد الموقع';
+        map.setView([lat, lon], 15);
+        setMarker(lat, lon);
+      }, function(err){
+        statusEl.textContent = 'تعذر تحديد الموقع: ' + err.message;
+      });
+    }
+    if (useMyLocationBtn) useMyLocationBtn.addEventListener('click', geolocate);
+    // No redirect to Google Maps; admin can paste or auto-fill link
+  })();
+</script>
+{% endblock %}

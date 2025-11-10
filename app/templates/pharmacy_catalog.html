@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="heading-capsule">أدوية الصيدلية — {{ pharmacy.name }}</h2>
+<div class="card">العنوان: {{ pharmacy.address }}</div>
+
+<h3>قائمة الأدوية المتاحة</h3>
+  <div class="card-list">
+  {% for inv in inventory %}
+  <div class="card">
+    {% if inv.medicine.image_url %}
+      <img src="{{ inv.medicine.image_url }}" alt="{{ inv.medicine.name }}" style="max-width:140px; max-height:140px; object-fit:cover; border-radius:6px;" />
+    {% endif %}
+    <div>الدواء: {{ inv.medicine.name }}</div>
+    {% if inv.medicine.category %}
+    <div>الفئة: {{ inv.medicine.category.name }}</div>
+    {% endif %}
+    <div>السعر: {{ '%.2f'|format(inv.medicine.price or 0.0) }}</div>
+    <div>المتوفر: {{ inv.stock }}</div>
+    {% if inv.stock > 0 %}
+    <form method="post" action="{{ url_for('main.cart_add') }}" style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+      <input type="hidden" name="pharmacy_id" value="{{ pharmacy.id }}" />
+      <input type="hidden" name="medicine_id" value="{{ inv.medicine.id }}" />
+      <label>الكمية:</label>
+      <input type="number" name="quantity" min="1" max="{{ inv.stock }}" value="1" style="width:80px;" />
+      <button class="btn btn-primary" type="submit">إضافة إلى السلة</button>
+    </form>
+    {% else %}
+    <div class="status">غير متوفر حالياً</div>
+    {% endif %}
+  </div>
+  {% else %}
+  <p>لا توجد أدوية مسجلة في هذه الصيدلية حالياً.</p>
+  {% endfor %}
+</div>
+
+<div style="margin-top:12px;">
+  <a href="{{ url_for('main.landing_page') }}" class="btn btn-secondary">رجوع</a>
+  {% if current_user.role == 'pharmacy' %}
+    <a href="{{ url_for('main.manage_inventory', pharmacy_id=pharmacy.id) }}" class="btn btn-primary">إدارة المخزون</a>
+  {% endif %}
+</div>
+{% endblock %}

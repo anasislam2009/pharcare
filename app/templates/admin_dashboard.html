@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>لوحة الإدارة</h2>
+  <div class="card">
+    <div>عدد الطلبات المعلقة: {{ pending_count }}</div>
+    <div>عدد المستخدمين: {{ total_users }}</div>
+    <div>عدد الطلبات: {{ total_orders }}</div>
+    <a class="btn-primary" href="{{ url_for('main.pages_list') }}">إدارة الصفحات</a>
+    <a class="btn-primary" href="{{ url_for('main.admin_analytics') }}">الإحصائيات</a>
+    <a class="btn-primary" href="{{ url_for('main.admin_pharmacy_new') }}">إضافة صيدلية</a>
+  </div>
+<h3>طلبات اعتماد الصيدليات</h3>
+  <div class="card-list">
+    {% for p in pharmacies %}
+    <div class="card">
+      <div>الاسم: {{ p.name }}</div>
+      <div>العنوان: {{ p.address }}</div>
+      <div>
+        <a class="btn-secondary" href="{{ p.map_url or ('https://www.google.com/maps/search/?api=1&query=' ~ p.latitude ~ ',' ~ p.longitude) }}" target="_blank" rel="noopener">عرض على الخريطة</a>
+      </div>
+      <div>الحالة: {{ 'معتمدة' if p.approved else 'غير معتمدة' }}</div>
+      <div>
+        المالك:
+        {% if p.owner %}
+          {{ p.owner.email }}
+        {% else %}
+          غير محدد
+        {% endif %}
+      </div>
+      <form method="post" action="{{ url_for('main.assign_pharmacy_owner', pharmacy_id=p.id) }}" style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input type="email" name="owner_email" placeholder="بريد صاحب الصيدلية" value="{{ p.owner.email if p.owner }}" required />
+        <button class="btn-primary" type="submit">تعيين/تحديث المالك</button>
+      </form>
+      {% if p.owner %}
+      <form method="post" action="{{ url_for('main.set_owner_password', pharmacy_id=p.id) }}" style="margin-top:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input type="password" name="new_password" placeholder="كلمة مرور جديدة" required />
+        <button class="btn-primary" type="submit">تعيين كلمة المرور</button>
+      </form>
+      <form method="post" action="{{ url_for('main.reset_owner_password', pharmacy_id=p.id) }}" style="margin-top:4px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button class="btn-secondary" type="submit">إنشاء كلمة مرور مؤقتة</button>
+      </form>
+      {% endif %}
+      {% if not p.approved %}
+      <form method="post" action="{{ url_for('main.approve_pharmacy', pharmacy_id=p.id) }}">
+        <input type="text" name="reason" placeholder="ملاحظة" />
+        <button class="btn-primary" type="submit">اعتماد</button>
+    </form>
+    <form method="post" action="{{ url_for('main.reject_pharmacy', pharmacy_id=p.id) }}">
+      <input type="text" name="reason" placeholder="سبب الرفض" />
+      <button class="btn-primary" type="submit">رفض</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <p>لا توجد صيدليات.</p>
+  {% endfor %}
+</div>
+{% endblock %}

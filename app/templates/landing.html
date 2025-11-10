@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+  <section class="hero hero-healthwave animate__animated animate__fadeIn">
+    <h2 class="heading-capsule">ابحث عن دوائك بالقرب منك</h2>
+    <p>نحدد موقعك تلقائياً ونظهر أقرب الصيدليات المعتمدة.</p>
+    <div class="search-box card">
+      <input type="text" id="medicineInput" class="input" placeholder="اكتب اسم الدواء (اختياري)" />
+      <button id="locateBtn" class="btn btn-secondary">تحديد الموقع</button>
+      <button id="searchBtn" class="btn btn-primary pulse">بحث</button>
+    </div>
+    <p id="locationStatus" class="status"></p>
+  </section>
+
+  <section id="results" class="animate__animated animate__fadeInUp container">
+    <h3 class="heading-capsule">أقرب الصيدليات</h3>
+    <div id="pharmacyList" class="card-list"></div>
+  </section>
+
+  <section class="animate__animated animate__fadeInUp">
+    <h3 class="heading-capsule">صيدليات مميزة</h3>
+    <div class="card-list">
+      {% for p in featured_pharmacies %}
+      <div class="card">{{ p.name }} — {{ p.address }}</div>
+      {% else %}
+      <p>لا توجد صيدليات مميزة حالياً.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="animate__animated animate__fadeInUp">
+    <h3 class="heading-capsule">آراء العملاء</h3>
+    <div class="card">{{ (testimonials_page and testimonials_page.content) or 'قريباً...' }}</div>
+  </section>
+
+  <section class="animate__animated animate__fadeInUp">
+    <h3 class="heading-capsule">من نحن</h3>
+    <div class="card">{{ (about_page and about_page.content) or 'منصة تساعدك في الوصول إلى دوائك بسهولة.' }}</div>
+  </section>
+
+  <section class="animate__animated animate__fadeInUp">
+    <h3 class="heading-capsule">عروض وتخفيضات</h3>
+    <div class="card">{{ (promos_page and promos_page.content) or 'تابعونا لمعرفة أحدث العروض.' }}</div>
+  </section>
+
+  <section class="animate__animated animate__fadeInUp">
+    <h3 class="heading-capsule">تواصل معنا</h3>
+    <div class="card">البريد: support@example.com — الهاتف: 0550000000</div>
+  </section>
+
+  <section id="orderSection" class="animate__animated animate__fadeInUp" style="display:none;">
+    <h3>تفاصيل التوصيل والدفع</h3>
+    <div>
+      <label>العنوان:</label>
+      <input type="text" id="orderAddress" placeholder="اكتب عنوانك" />
+    </div>
+    <div>
+      <label>طريقة الدفع:</label>
+      <select id="paymentMethod">
+        <option value="COD">الدفع عند الاستلام</option>
+        <option value="ONLINE">دفع إلكتروني (قريبًا)</option>
+      </select>
+    </div>
+    <button id="placeOrderBtn" class="btn-primary">تأكيد الطلب</button>
+    <p id="orderStatus"></p>
+  </section>
+{% endblock %}
